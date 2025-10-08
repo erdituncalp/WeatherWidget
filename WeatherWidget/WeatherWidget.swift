@@ -3,26 +3,19 @@ import SwiftUI
 
 struct WeatherWidgetEntryView : View {
     var entry: Provider.Entry
+    @Environment(\.widgetFamily) var family
 
     var body: some View {
-        VStack(spacing: 4) {
-            Image(systemName: entry.weather.icon)
-                .font(.system(size: 36))
-                .foregroundStyle(.white)
-
-            Text("\(entry.weather.temperature)°")
-                .font(.system(size: 40, weight: .bold))
-                .foregroundStyle(.white)
-
-            Text(entry.weather.city)
-                .font(.headline)
-                .foregroundStyle(.white.opacity(0.9))
-
-            Text(entry.weather.condition)
-                .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.8))
+        switch family {
+        case .systemSmall:
+            SmallWidgetView(weather: entry.weather)
+        case .systemMedium:
+            MediumWidgetView(weather: entry.weather)
+        case .systemLarge:
+            LargeWidgetView(weather: entry.weather)
+        default:
+            SmallWidgetView(weather: entry.weather)
         }
-        .padding()
     }
 }
 
