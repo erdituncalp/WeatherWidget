@@ -10,6 +10,7 @@ class SharedWeatherManager {
         static let lastWeatherData = "lastWeatherData"
         static let lastUpdateTime = "lastUpdateTime"
         static let selectedCity = "selectedCity"
+        static let widgetRefreshCount = "widgetRefreshCount"
     }
 
     // MARK: - Shared UserDefaults
@@ -31,7 +32,15 @@ class SharedWeatherManager {
             let encoded = try encoder.encode(data)
             defaults.set(encoded, forKey: StorageKey.lastWeatherData)
             defaults.set(Date(), forKey: StorageKey.lastUpdateTime)
-            print("✅ [SHARED] Weather data saved: \(data.city), \(data.temperature)°C")
+
+            // Increment refresh count to signal update
+            let count = defaults.integer(forKey: StorageKey.widgetRefreshCount)
+            defaults.set(count + 1, forKey: StorageKey.widgetRefreshCount)
+
+            // Force write to disk immediately
+            defaults.synchronize()
+
+            print("✅ [SHARED] Weather data saved: \(data.city), \(data.temperature)°C (refresh #\(count + 1))")
         } catch {
             print("❌ [SHARED] Failed to encode weather data: \(error)")
         }
@@ -72,10 +81,17 @@ class SharedWeatherManager {
     static func saveSelectedCity(_ city: String) {
         guard let defaults = sharedDefaults else { return }
         defaults.set(city, forKey: StorageKey.selectedCity)
+        defaults.synchronize()
         print("✅ [SHARED] Selected city saved: \(city)")
     }
 
     static func loadSelectedCity() -> String? {
         sharedDefaults?.string(forKey: StorageKey.selectedCity)
+    }
+
+    // MARK: - Refresh Count
+
+    static func getRefreshCount() -> Int {
+        sharedDefaults?.integer(forKey: StorageKey.widgetRefreshCount) ?? 0
     }
 }

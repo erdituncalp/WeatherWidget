@@ -7,7 +7,13 @@ struct NetworkProvider: TimelineProvider {
     private let weatherService = WeatherService()
 
     private var selectedCity: String {
-        SharedWeatherManager.loadSelectedCity() ?? "İstanbul"
+        // Force sync before reading
+        if let defaults = UserDefaults(suiteName: "group.com.etnclp.weather") {
+            defaults.synchronize()
+        }
+        let city = SharedWeatherManager.loadSelectedCity() ?? "İstanbul"
+        print("🎯 [WIDGET] Selected city from App Group: \(city)")
+        return city
     }
 
     func placeholder(in context: Context) -> WeatherEntry {

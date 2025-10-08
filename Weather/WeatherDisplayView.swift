@@ -1,11 +1,13 @@
 import SwiftUI
 import WidgetKit
+import Combine
 
 struct WeatherDisplayView: View {
     @State private var weatherData: WeatherData?
     @State private var lastUpdateTime: Date?
     @State private var selectedCity: String = "İstanbul"
     @State private var isLoading: Bool = false
+    @State private var lastRefreshCount: Int = 0
 
     private let availableCities = ["İstanbul", "Ankara", "İzmir"]
 
@@ -209,6 +211,7 @@ struct WeatherDisplayView: View {
             selectedCity = savedCity
             print("📱 [APP] Loaded saved city: \(savedCity)")
         }
+        lastRefreshCount = SharedWeatherManager.getRefreshCount()
     }
 
     private func selectCity(_ city: String) {
@@ -219,23 +222,63 @@ struct WeatherDisplayView: View {
         weatherData = nil
         isLoading = true
 
-        WidgetCenter.shared.reloadAllTimelines()
+        // Reload specific widget kind
+        WidgetCenter.shared.reloadTimelines(ofKind: "WeatherWidget")
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+        print("🔄 [APP] Widget 'WeatherWidget' reload requested")
+
+        // Wait longer initially (widget needs time to call API)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+            // Then start polling
+            pollForCityData(expectedCity: city, attempts: 0, maxAttempts: 8)
+        }
+    }
+
+    private func pollForCityData(expectedCity: String, attempts: Int, maxAttempts: Int) {
+        guard isLoading else { return }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            // Force reload from disk
+            if let defaults = UserDefaults(suiteName: "group.com.etnclp.weather") {
+                defaults.synchronize()
+            }
+
             loadWeatherData()
-            isLoading = false
+
+            // Check if we got the right city
+            if let data = weatherData {
+                let matches = data.city.localizedCaseInsensitiveContains(expectedCity) ||
+                              expectedCity.localizedCaseInsensitiveContains(data.city)
+
+                if matches {
+                    print("✅ [APP] Got expected city: \(data.city)")
+                    isLoading = false
+                    return
+                }
+            }
+
+            // Try again if not maxed out
+            if attempts < maxAttempts {
+                print("⏳ [APP] Retry \(attempts + 1)/\(maxAttempts) for \(expectedCity)")
+                pollForCityData(expectedCity: expectedCity, attempts: attempts + 1, maxAttempts: maxAttempts)
+            } else {
+                print("⚠️ [APP] Timeout - couldn't get \(expectedCity)")
+                isLoading = false
+            }
         }
     }
 
     private func loadWeatherData() {
-        print("📱 [APP] Loading weather data from App Group...")
-        weatherData = SharedWeatherManager.loadWeatherData()
-        lastUpdateTime = SharedWeatherManager.getLastUpdateTime()
+        let newData = SharedWeatherManager.loadWeatherData()
+        let newUpdateTime = SharedWeatherManager.getLastUpdateTime()
+
+        weatherData = newData
+        lastUpdateTime = newUpdateTime
 
         if weatherData != nil {
-            print("   ✅ [APP] Data loaded successfully")
+            print("   📦 [APP] Data loaded: \(weatherData!.city)")
         } else {
-            print("   ⚠️ [APP] No data available yet")
+            print("   ⚠️ [APP] No data available")
         }
     }
 }
