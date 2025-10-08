@@ -25,8 +25,22 @@ struct MediumWidgetView: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 12) {
+                    Button(intent: RefreshWeatherIntent()) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrow.clockwise")
+                            Text("Yenile")
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.white.opacity(0.2))
+                        .cornerRadius(8)
+                    }
+                    .buttonStyle(.plain)
+
                     Text(weather.condition)
-                        .font(.title3)
+                        .font(.subheadline)
                         .foregroundStyle(.white)
 
                     Divider()
@@ -36,14 +50,14 @@ struct MediumWidgetView: View {
                         Image(systemName: "humidity.fill")
                         Text("\(weather.humidity)%")
                     }
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundStyle(.white.opacity(0.9))
 
                     HStack {
                         Image(systemName: "wind")
                         Text("\(weather.windSpeed) km/h")
                     }
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundStyle(.white.opacity(0.9))
                 }
             }

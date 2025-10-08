@@ -20,13 +20,29 @@ struct LargeWidgetView: View {
 
                 Spacer()
 
-                VStack(alignment: .trailing, spacing: 2) {
-                    Image(systemName: "clock.fill")
-                        .font(.caption)
-                    Text(weather.observationTime ?? lastUpdate, style: .time)
-                        .font(.caption2)
+                VStack(alignment: .trailing, spacing: 8) {
+                    Button(intent: RefreshWeatherIntent()) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.clockwise")
+                            Text("Yenile")
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.white.opacity(0.25))
+                        .cornerRadius(10)
+                    }
+                    .buttonStyle(.plain)
+
+                    HStack(spacing: 4) {
+                        Image(systemName: "clock.fill")
+                            .font(.caption)
+                        Text(weather.observationTime ?? lastUpdate, style: .time)
+                            .font(.caption2)
+                    }
+                    .foregroundStyle(.white.opacity(0.5))
                 }
-                .foregroundStyle(.white.opacity(0.5))
             }
 
             HStack {

@@ -7,6 +7,16 @@ struct SmallWidgetView: View {
 
     var body: some View {
         VStack(spacing: 4) {
+            HStack {
+                Spacer()
+                Button(intent: RefreshWeatherIntent()) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                .buttonStyle(.plain)
+            }
+
             Image(systemName: weather.icon)
                 .font(.system(size: 30))
                 .foregroundStyle(.white)
@@ -16,11 +26,11 @@ struct SmallWidgetView: View {
                 .foregroundStyle(.white)
 
             Text(weather.city)
-                .font(.headline)
+                .font(.caption)
                 .foregroundStyle(.white.opacity(0.9))
 
             Text(weather.condition)
-                .font(.subheadline)
+                .font(.caption2)
                 .foregroundStyle(.white.opacity(0.8))
 
             Spacer()
@@ -29,7 +39,7 @@ struct SmallWidgetView: View {
                 .font(.caption2)
                 .foregroundStyle(.white.opacity(0.6))
         }
-        .padding()
+        .padding(8)
     }
 }
 
