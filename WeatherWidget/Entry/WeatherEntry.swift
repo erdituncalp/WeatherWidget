@@ -5,7 +5,7 @@ struct WeatherEntry: TimelineEntry {
     let weather: WeatherData
 }
 
-struct WeatherData {
+struct WeatherData: Codable {
     let temperature: Int
     let city: String
     let condition: String

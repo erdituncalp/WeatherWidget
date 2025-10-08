@@ -50,6 +50,9 @@ struct NetworkProvider: TimelineProvider {
                 let weather = try await weatherService.fetchWeather(for: defaultCity)
                 print("   ✅ Veri alındı: \(weather.city), \(weather.temperature)°C, \(weather.condition)")
 
+                // Save to App Group shared storage
+                SharedWeatherManager.saveWeatherData(weather)
+
                 let currentDate = Date()
 
                 // Create timeline
@@ -60,7 +63,6 @@ struct NetworkProvider: TimelineProvider {
                 print("   📝 Entry eklendi: \(currentDate.formatted(date: .omitted, time: .shortened))")
 
                 // Use same data for next 3 hours
-                // (In real apps, use hourly forecast API)
                 for hourOffset in 1...3 {
                     let entryDate = Calendar.current.date(byAdding: .hour, value: hourOffset, to: currentDate)!
                     entries.append(WeatherEntry(date: entryDate, weather: weather))
