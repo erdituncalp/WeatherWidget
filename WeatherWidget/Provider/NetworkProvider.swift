@@ -5,7 +5,10 @@ struct NetworkProvider: TimelineProvider {
     typealias Entry = WeatherEntry
 
     private let weatherService = WeatherService()
-    private let defaultCity = "İstanbul"
+
+    private var selectedCity: String {
+        SharedWeatherManager.loadSelectedCity() ?? "İstanbul"
+    }
 
     func placeholder(in context: Context) -> WeatherEntry {
         WeatherEntry(date: Date(), weather: .mock)
@@ -26,7 +29,7 @@ struct NetworkProvider: TimelineProvider {
         print("   🌐 Network isteği başlatılıyor...")
         Task {
             do {
-                let weather = try await weatherService.fetchWeather(for: defaultCity)
+                let weather = try await weatherService.fetchWeather(for: selectedCity)
                 print("   ✅ Snapshot başarılı: \(weather.city), \(weather.temperature)°C")
                 let entry = WeatherEntry(date: Date(), weather: weather)
                 completion(entry)
@@ -46,8 +49,8 @@ struct NetworkProvider: TimelineProvider {
 
         Task {
             do {
-                print("   🌐 API'den hava durumu çekiliyor: \(defaultCity)")
-                let weather = try await weatherService.fetchWeather(for: defaultCity)
+                print("   🌐 API'den hava durumu çekiliyor: \(selectedCity)")
+                let weather = try await weatherService.fetchWeather(for: selectedCity)
                 print("   ✅ Veri alındı: \(weather.city), \(weather.temperature)°C, \(weather.condition)")
 
                 // Save to App Group shared storage

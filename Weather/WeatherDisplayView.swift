@@ -4,6 +4,10 @@ import WidgetKit
 struct WeatherDisplayView: View {
     @State private var weatherData: WeatherData?
     @State private var lastUpdateTime: Date?
+    @State private var selectedCity: String = "İstanbul"
+    @State private var isLoading: Bool = false
+
+    private let availableCities = ["İstanbul", "Ankara", "İzmir"]
 
     var body: some View {
         NavigationStack {
@@ -17,6 +21,8 @@ struct WeatherDisplayView: View {
 
                 if let weather = weatherData {
                     weatherContentView(for: weather)
+                } else if isLoading {
+                    loadingStateView
                 } else {
                     emptyStateView
                 }
@@ -24,8 +30,14 @@ struct WeatherDisplayView: View {
             .navigationTitle("Hava Durumu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    cityPickerMenu
+                }
+            }
         }
         .onAppear {
+            loadSavedCity()
             loadWeatherData()
         }
     }
@@ -114,6 +126,22 @@ struct WeatherDisplayView: View {
         .padding()
     }
 
+    private var loadingStateView: some View {
+        VStack(spacing: 20) {
+            ProgressView()
+                .scaleEffect(1.5)
+                .tint(.white)
+
+            Text("Yükleniyor...")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.white)
+
+            Text("Widget \(selectedCity) için güncelleniyor")
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.8))
+        }
+    }
+
     private var emptyStateView: some View {
         VStack(spacing: 20) {
             Image(systemName: "exclamationmark.triangle.fill")
@@ -146,7 +174,58 @@ struct WeatherDisplayView: View {
         }
     }
 
+    private var cityPickerMenu: some View {
+        Menu {
+            ForEach(availableCities, id: \.self) { city in
+                Button {
+                    selectCity(city)
+                } label: {
+                    HStack {
+                        Text(city)
+                        if city == selectedCity {
+                            Image(systemName: "checkmark")
+                        }
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "location.fill")
+                Text(selectedCity)
+            }
+            .font(.subheadline)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(.white.opacity(0.2))
+            .cornerRadius(8)
+        }
+    }
+
     // MARK: - Helper Methods
+
+    private func loadSavedCity() {
+        if let savedCity = SharedWeatherManager.loadSelectedCity() {
+            selectedCity = savedCity
+            print("📱 [APP] Loaded saved city: \(savedCity)")
+        }
+    }
+
+    private func selectCity(_ city: String) {
+        selectedCity = city
+        SharedWeatherManager.saveSelectedCity(city)
+        print("📱 [APP] City selected: \(city)")
+
+        weatherData = nil
+        isLoading = true
+
+        WidgetCenter.shared.reloadAllTimelines()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            loadWeatherData()
+            isLoading = false
+        }
+    }
 
     private func loadWeatherData() {
         print("📱 [APP] Loading weather data from App Group...")
