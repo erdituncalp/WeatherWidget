@@ -3,15 +3,16 @@ import SwiftUI
 
 struct SmallWidgetView: View {
     let weather: WeatherData
+    let lastUpdate: Date
 
     var body: some View {
         VStack(spacing: 4) {
             Image(systemName: weather.icon)
-                .font(.system(size: 36))
+                .font(.system(size: 30))
                 .foregroundStyle(.white)
 
             Text("\(weather.temperature)°")
-                .font(.system(size: 40, weight: .bold))
+                .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(.white)
 
             Text(weather.city)
@@ -21,6 +22,12 @@ struct SmallWidgetView: View {
             Text(weather.condition)
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.8))
+
+            Spacer()
+
+            Text(weather.observationTime ?? lastUpdate, style: .time)
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.6))
         }
         .padding()
     }

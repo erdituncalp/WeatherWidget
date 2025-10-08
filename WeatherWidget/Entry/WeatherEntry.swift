@@ -12,6 +12,7 @@ struct WeatherData {
     let icon: String
     let humidity: Int
     let windSpeed: Int
+    let observationTime: Date?
 }
 
 extension WeatherData {
@@ -21,7 +22,8 @@ extension WeatherData {
         condition: "Güneşli",
         icon: "sun.max.fill",
         humidity: 65,
-        windSpeed: 12
+        windSpeed: 12,
+        observationTime: nil
     )
 
     static let rainyMock = WeatherData(
@@ -30,6 +32,7 @@ extension WeatherData {
         condition: "Yağmurlu",
         icon: "cloud.rain.fill",
         humidity: 85,
-        windSpeed: 18
+        windSpeed: 18,
+        observationTime: nil
     )
 }

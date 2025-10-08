@@ -8,13 +8,13 @@ struct WeatherWidgetEntryView : View {
     var body: some View {
         switch family {
         case .systemSmall:
-            SmallWidgetView(weather: entry.weather)
+            SmallWidgetView(weather: entry.weather, lastUpdate: entry.date)
         case .systemMedium:
-            MediumWidgetView(weather: entry.weather)
+            MediumWidgetView(weather: entry.weather, lastUpdate: entry.date)
         case .systemLarge:
-            LargeWidgetView(weather: entry.weather)
+            LargeWidgetView(weather: entry.weather, lastUpdate: entry.date)
         default:
-            SmallWidgetView(weather: entry.weather)
+            SmallWidgetView(weather: entry.weather, lastUpdate: entry.date)
         }
     }
 }
@@ -23,7 +23,7 @@ struct WeatherWidget: Widget {
     let kind: String = "WeatherWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        StaticConfiguration(kind: kind, provider: NetworkProvider()) { entry in
             WeatherWidgetEntryView(entry: entry)
                 .containerBackground(for: .widget) {
                     LinearGradient(
