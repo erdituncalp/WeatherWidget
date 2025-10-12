@@ -11,7 +11,7 @@ class WeatherService {
     // 5. Paste it below replacing "YOUR_API_KEY_HERE"
     // ⚠️  Key activation may take up to 2 hours!
 
-    private let apiKey = "YOUR_API_KEY_HERE"
+    private let apiKey = "2ab04d6e34716c52b65c60686ac69677"
     private let baseURL = "https://api.openweathermap.org/data/2.5/weather"
 
     /// Fetch weather by city name
@@ -106,7 +106,7 @@ class WeatherService {
             icon: mapWeatherIcon(response.weather.first?.id ?? 800),
             humidity: response.main.humidity,
             windSpeed: Int(response.wind.speed * 3.6), // m/s -> km/h
-            observationTime: observationDate
+            observationTime: nil
         )
     }
 
