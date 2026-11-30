@@ -111,3 +111,49 @@ struct WeatherLiveActivity: Widget {
         }
     }
 }
+
+// MARK: - Preview
+
+#Preview("Lock Screen", as: .content, using: WeatherActivityAttributes(cityName: "İstanbul")) {
+    WeatherLiveActivity()
+} contentStates: {
+    WeatherActivityAttributes.ContentState(
+        temperature: 24,
+        city: "İstanbul",
+        condition: "Güneşli",
+        icon: "sun.max.fill",
+        lastUpdate: .now
+    )
+
+    WeatherActivityAttributes.ContentState(
+        temperature: 16,
+        city: "İstanbul",
+        condition: "Yağmurlu",
+        icon: "cloud.rain.fill",
+        lastUpdate: .now
+    )
+}
+
+#Preview("Dynamic Island Compact", as: .dynamicIsland(.compact), using: WeatherActivityAttributes(cityName: "Ankara")) {
+    WeatherLiveActivity()
+} contentStates: {
+    WeatherActivityAttributes.ContentState(
+        temperature: 18,
+        city: "Ankara",
+        condition: "Bulutlu",
+        icon: "cloud.fill",
+        lastUpdate: .now
+    )
+}
+
+#Preview("Dynamic Island Expanded", as: .dynamicIsland(.expanded), using: WeatherActivityAttributes(cityName: "İzmir")) {
+    WeatherLiveActivity()
+} contentStates: {
+    WeatherActivityAttributes.ContentState(
+        temperature: 28,
+        city: "İzmir",
+        condition: "Açık",
+        icon: "sun.max.fill",
+        lastUpdate: .now
+    )
+}
